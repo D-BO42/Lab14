@@ -1,0 +1,11 @@
+*.d
+*.o
+mandel
+*.jpg
+*.mpg
+
+*:Zone.Identifier
+*:sec.endpointdlp
+*.png
+tcp_server
+tcp_client
