@@ -1,0 +1,21 @@
+server: accepting new connection ...
+server accepted a client connection from 
+Client: IP= 127.0.0.1 port=46502 
+server read account number: 123456
+server read 123456
+server: valid account
+server read: withdraw 100
+server: withdrawal balance: 900.00
+server read: deposit 10000
+server: deposit successful: 10900.00
+server read: balance
+server: balance: 10900.00
+server read: withdraw 10000000000
+server: insufficient funds response
+server read: asfds
+server: invalid command
+server read: quit
+server client quit, server loops
+server: accepting new connection ...
+server: signal received, shutting down ...
+server: shutting down ...
