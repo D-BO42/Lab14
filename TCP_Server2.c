@@ -18,6 +18,8 @@
 #include <arpa/inet.h>
 #include <unistd.h>
 #include <signal.h>
+#include <time.h>
+#include <stdarg.h>
 // define some constants 
 #define MAX 256
 #define SERVER_HOST "localhost"
@@ -37,16 +39,40 @@ struct bank_account {
   int account_number;
   double balance;
 };
-int stop_server = 0; //flag to stop server
+volatile sig_atomic_t stop_server = 0;
+
+static int format_timestamp(char *buffer, size_t size)
+{
+  time_t now = time(NULL);
+  struct tm *local_time = localtime(&now);
+
+  if (local_time == NULL || strftime(buffer, size, "%Y-%m-%d %H:%M:%S", local_time) == 0)
+    return -1;
+  return 0;
+}
+
+static void log_message(const char *format, ...)
+{
+  char timestamp[32];
+  if (format_timestamp(timestamp, sizeof(timestamp)) == 0) {
+    fprintf(fp, "[%s] ", timestamp);
+  } else {
+    fputs("[time unavailable] ", fp);
+    fputs("Unable to format log timestamp\n", stderr);
+  }
+
+  va_list args;
+  va_start(args, format);
+  vfprintf(fp, format, args);
+  va_end(args);
+}
+
 //shut down if signal is sent
 void signal_handler(int sig)
 {
   (void)sig; // unused parameter
-  printf("server: signal received, shutting down ...\n");
-  fprintf(fp, "server: signal received, shutting down ...\n");
   stop_server = 1;
 }
-
 int main (void)
 {
   struct bank_account accounts[10];
@@ -58,9 +84,15 @@ int main (void)
     accounts[i].balance = 0.00;
   }
   fp = fopen("serverlog.log", "w");
-  char line[MAX];
-  if (server_init() < 0)
+  if (fp == NULL) {
+    perror("serverlog.log");
     return EXIT_FAILURE;
+  }
+  char line[MAX];
+  if (server_init() < 0) {
+    fclose(fp);
+    return EXIT_FAILURE;
+  }
     // Set up signal handling for shutdown
   struct sigaction sa;
   memset(&sa, 0, sizeof sa);
@@ -76,14 +108,14 @@ if (sigaction(SIGINT, &sa, NULL) == -1 ||
   while (!stop_server) //Try to accept a client request
   {
     printf("server: accepting new connection ...\n");
-    fprintf(fp, "server: accepting new connection ...\n");
+    log_message("server: accepting new connection ...\n");
     len = sizeof(client_addr);
     csock = accept(mysock, (struct sockaddr *)&client_addr, &len);
     if (csock < 0)
     {
       if (stop_server) {
         printf("server: shutting down ...\n");
-        fprintf(fp, "server: shutting down ...\n");
+        log_message("server: shutting down ...\n");
         break;
       }
     
@@ -91,25 +123,28 @@ if (sigaction(SIGINT, &sa, NULL) == -1 ||
       continue;
     }
     printf("server accepted a client connection from \n");
-    fprintf(fp, "server accepted a client connection from \n");
+    log_message("server accepted a client connection from \n");
     //printf("Client: IP= %s port=%d", inet_ntoa(client_addr.sin_addr.s_addr), ntohs(client_addr.sin_port));
     printf("Client: IP= %s port=%d \n", inet_ntoa(client_addr.sin_addr), ntohs(client_addr.sin_port));
-    fprintf(fp, "Client: IP= %s port=%d \n", inet_ntoa(client_addr.sin_addr), ntohs(client_addr.sin_port));
+    log_message("Client: IP= %s port=%d\n", inet_ntoa(client_addr.sin_addr), ntohs(client_addr.sin_port));
   //first bank account number validation
    //n = read(csock, line, MAX);
     n = recvfrom(csock, line, MAX, 0, NULL, NULL);
-    fprintf(fp, "server read account number: %s\n", line);
+    if (n > 0) {
+      line[n < MAX ? n : MAX - 1] = '\0';
+      log_message("server read account number: %s\n", line);
+    } else {
+      log_message("server read account number failed or client closed (recv=%d)\n", n);
+    }
     if (n <= 0)
     {
       printf("server client died, server loops\n");
-      fprintf(fp, "server client died, server loops\n");
+      log_message("server client died, server loops\n");
       close(csock);
       continue;
     } else {
-      line[MAX - 1] = '\0';
-  
       printf("server read %s\n", line);
-      fprintf(fp, "server read %s\n", line);
+      log_message("server read %s\n", line);
       int account_valid = 0;
       for (int i = 0; i < 10; i++) {
         if (accounts[i].account_number == atoi(line)) {
@@ -117,13 +152,13 @@ if (sigaction(SIGINT, &sa, NULL) == -1 ||
           account_valid = 1;
           char response[MAX] = {0};
           snprintf(response, sizeof(response), "valid");
-          fprintf(fp, "server: valid account\n");
+          log_message("server: valid account\n");
           n = send(csock, response, sizeof(response), 0);
           break;
         } else if(i == 9) {
           char response[MAX] = {0};
           snprintf(response, sizeof(response), "invalid");
-          fprintf(fp, "server: invalid account\n");
+          log_message("server: invalid account\n");
           n = send(csock, response, sizeof(response), 0);
           break;
         }
@@ -131,12 +166,12 @@ if (sigaction(SIGINT, &sa, NULL) == -1 ||
       if (n < 0) {
         perror("send");
         close(csock);
-        fprintf(fp, "server send error, closing client socket\n");
+        log_message("server send error, closing client socket\n");
         continue;
       }
       if (!account_valid) {
         close(csock);
-        fprintf(fp, "server invalid account, closing client socket\n");
+        log_message("server invalid account, closing client socket\n");
         continue;
       }
     }
@@ -145,19 +180,21 @@ if (sigaction(SIGINT, &sa, NULL) == -1 ||
   {
     //n = read(csock, line, MAX);
     n = recvfrom(csock, line, MAX, 0, NULL, NULL);
-    fprintf(fp, "server read: %s\n", line);
+    if (n > 0) {
+      line[n < MAX ? n : MAX - 1] = '\0';
+      log_message("server read: %s\n", line);
+    }
     if (n <= 0)
     {
       printf("server client died, server loops\n");
-      fprintf(fp, "server client died, server loops\n");
+      log_message("server client died, server loops\n");
       close(csock);
       break;
     }
-    line[MAX - 1] = '\0';
     if (strcmp(line, "quit") == 0)
       {
         printf("server client quit, server loops\n");
-        fprintf(fp, "server client quit, server loops\n");
+        log_message("server client quit, server loops\n");
         close(csock);
         break;
       }
@@ -168,44 +205,48 @@ if (sigaction(SIGINT, &sa, NULL) == -1 ||
 
         if (command == NULL) {
           snprintf(response, sizeof(response), "Invalid command");
-          fprintf(fp, "server: invalid command\n");
+          log_message("server: invalid command\n");
         } else if (strcmp(command, "balance") == 0) {
-          snprintf(response, sizeof(response), "Balance: %.2f", account.balance);
-          fprintf(fp, "server: balance: %.2f\n", account.balance);
+          char timestamp[32];
+          if (format_timestamp(timestamp, sizeof(timestamp)) == 0)
+            snprintf(response, sizeof(response), "Time: %s Balance: %.2f", timestamp, account.balance);
+          else
+            snprintf(response, sizeof(response), "Balance: %.2f", account.balance);
+          log_message("server: balance: %.2f\n", account.balance);
         } else if (strcmp(command, "deposit") == 0 || strcmp(command, "withdraw") == 0) {
           char *end;
           double amount;
           if (amount_text == NULL) {
             snprintf(response, sizeof(response), "Invalid input use: %s <amount>", command);
-            fprintf(fp, "server: invalid input\n");
+            log_message("server: invalid input\n");
           } else {
             amount = strtod(amount_text, &end);
             if (end == amount_text || *end != '\0') {
               snprintf(response, sizeof(response), "Invalid amount");
-              fprintf(fp, "server: invalid amount\n");
+              log_message("server: invalid amount\n");
             } else if (strcmp(command, "deposit") == 0) {
               account.balance += amount;
               snprintf(response, sizeof(response), "Deposit successful: Balance: %.2f", account.balance);
-              fprintf(fp, "server: deposit successful: %.2f\n", account.balance);
+              log_message("server: deposit successful: %.2f\n", account.balance);
             } else if (amount > account.balance) {
               snprintf(response, sizeof(response), "Insufficient funds");
-              fprintf(fp, "server: insufficient funds response\n");
+              log_message("server: insufficient funds response\n");
             } else {
               account.balance -= amount;
               snprintf(response, sizeof(response), "Withdrawal successful: Balance: %.2f", account.balance);
-              fprintf(fp, "server: withdrawal balance: %.2f\n", account.balance);
+              log_message("server: withdrawal balance: %.2f\n", account.balance);
             }
           }
         } else {
           snprintf(response, sizeof(response), "Invalid command");
-          fprintf(fp, "server: invalid command\n");
+          log_message("server: invalid command\n");
         }
 
         n = send(csock, response, sizeof(response), 0);
         if (n < 0) {
           perror("send");
           close(csock);
-          fprintf(fp, "server send error, closing client socket\n");
+          log_message("server send error, closing client socket\n");
           break;
         }
       }
