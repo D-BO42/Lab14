@@ -1,12 +1,11 @@
 /**********************************************
 *  Filename: TCP Server.c
-*  Description: Basic TCP comms
-*  Author: Bob Turney
-*  Edited by: Dylan Bodoh
+*  Description: tcp banking server
+*  Author: Dylan Bodoh
 *  Date: 3/7/2024
-*  Note: gcc -o Server Server.c
-*        ./Client
-*        ./Server
+*  Note: gcc -o tcp_server TCP_Server2.c
+*        ./tcp_client
+*        ./tcp_server
 ***********************************************/  
 #include <stdio.h>
 #include <stdlib.h>
@@ -40,7 +39,7 @@ struct bank_account {
   double balance;
 };
 volatile sig_atomic_t stop_server = 0;
-
+// Function to format the current timestamp into a string
 static int format_timestamp(char *buffer, size_t size)
 {
   time_t now = time(NULL);
@@ -50,7 +49,8 @@ static int format_timestamp(char *buffer, size_t size)
     return -1;
   return 0;
 }
-
+//puts message sent in to logfile with timestamp
+//replaced all printf statements with log_message to log to file to make timestamping easier
 static void log_message(const char *format, ...)
 {
   char timestamp[32];
