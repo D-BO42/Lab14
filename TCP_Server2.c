@@ -51,8 +51,7 @@ static int format_timestamp(char *buffer, size_t size)
   time_t now = time(NULL);
   struct tm local_time;
 
-  if (localtime_r(&now, &local_time) == NULL ||
-      strftime(buffer, size, "%Y-%m-%d %H:%M:%S", &local_time) == 0)
+  if (localtime_r(&now, &local_time) == NULL || strftime(buffer, size, "%Y-%m-%d %H:%M:%S", &local_time) == 0)
     return -1;
   return 0;
 }
@@ -69,7 +68,7 @@ static void log_message(const char *format, ...)
     fputs("[time unavailable] ", fp);
     fputs("Unable to format log timestamp\n", stderr);
   }
-  
+  // Write the formatted message to the log file
   va_list args;
   va_start(args, format);
   vfprintf(fp, format, args);
@@ -255,9 +254,10 @@ void *client_handler(void *arg) {
     return NULL;
 }
 //edited from lab 14 to add ability to have multiple clients connect to the server
-//two processes one that handles client connections and one that handles commands sent from clients
+//each client is handled by a thread and the server can handle multiple clients at once
 int main (void)
 {
+  //accounts for testing
   accounts[0].account_number = 123456;
   accounts[0].balance = 1000.00;
   accounts[1].account_number = 2;
