@@ -2,7 +2,8 @@
 *  Filename: TCP Client.c
 *  Description: TCP Banking Client
 *  Author: Dylan Bodoh
-*  Date: 12/2/2026
+*  Date: 12/8/2026
+*  Class: CPE 2600 sec 111
 *  Note: gcc -o Client Client.c
 *        ./Client
 *        ./Server

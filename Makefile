@@ -16,7 +16,7 @@ $(CLIENT): TCP_Client2.c
 	$(CC) $(CFLAGS) -o $@ $<
 
 $(SERVER): TCP_Server2.c
-	$(CC) $(CFLAGS) -o $@ $<
+	$(CC) $(CFLAGS) -pthread -o $@ $<
 
 clean:
 	rm -f $(CLIENT) $(SERVER)

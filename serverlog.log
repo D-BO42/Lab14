@@ -1,22 +1,29 @@
-[2026-12-08 10:24:10] server: accepting new connection ...
-[2026-12-08 10:24:20] server accepted a client connection from 
-[2026-12-08 10:24:20] Client: IP= 127.0.0.1 port=46766
-[2026-12-08 10:24:54] server read account number: 123456
-[2026-12-08 10:24:54] server read 123456
-[2026-12-08 10:24:54] server: valid account
-[2026-12-08 10:24:59] server read: withdraw 100
-[2026-12-08 10:24:59] server: withdrawal balance: 900.00
-[2026-12-08 10:25:04] server read: deposit 1000000
-[2026-12-08 10:25:04] server: deposit successful: 1000900.00
-[2026-12-08 10:25:06] server read: balance
-[2026-12-08 10:25:06] server: balance: 1000900.00
-[2026-12-08 10:25:11] server read: withdraw 10000000000000000
-[2026-12-08 10:25:11] server: insufficient funds response
-[2026-12-08 10:25:16] server read: balance
-[2026-12-08 10:25:16] server: balance: 1000900.00
-[2026-12-08 10:25:17] server read: asdfdsfds
-[2026-12-08 10:25:17] server: invalid command
-[2026-12-08 10:25:22] server read: quit
-[2026-12-08 10:25:22] server client quit, server loops
-[2026-12-08 10:25:22] server: accepting new connection ...
-[2026-12-08 10:25:24] server: shutting down ...
+[2026-12-10 11:38:13] server: accepting new connection ...
+[2026-12-10 11:38:19] server accepted a client connection from 
+[2026-12-10 11:38:19] Client: IP= 127.0.0.1 port=46576
+[2026-12-10 11:38:19] server: accepting new connection ...
+[2026-12-10 11:38:19] Client: IP=127.0.0.1 port=46576
+[2026-12-10 11:38:24] server accepted a client connection from 
+[2026-12-10 11:38:24] Client: IP= 127.0.0.1 port=46582
+[2026-12-10 11:38:24] server: accepting new connection ...
+[2026-12-10 11:38:24] Client: IP=127.0.0.1 port=46582
+[2026-12-10 11:38:50] server accepted a client connection from 
+[2026-12-10 11:38:50] Client: IP= 127.0.0.1 port=47276
+[2026-12-10 11:38:50] server: accepting new connection ...
+[2026-12-10 11:38:50] Client: IP=127.0.0.1 port=47276
+[2026-12-10 11:44:58] server read account number: 123456
+[2026-12-10 11:44:58] server read 123456
+[2026-12-10 11:44:58] server: valid account
+[2026-12-10 11:45:00] server read account number: 
+[2026-12-10 11:45:00] server read 
+[2026-12-10 11:45:00] server: valid account
+[2026-12-10 11:45:01] Client 127.0.0.1: 2
+[2026-12-10 11:45:01] server: invalid command
+[2026-12-10 11:45:04] server read account number: 2
+[2026-12-10 11:45:04] server read 2
+[2026-12-10 11:45:04] server: valid account
+[2026-12-10 11:45:11] Client 127.0.0.1: withdraw 1000
+[2026-12-10 11:45:11] server: withdrawal balance: 0.00
+[2026-12-10 11:45:14] Client 127.0.0.1: deposit 1000
+[2026-12-10 11:45:14] server: deposit successful: 1000.00
+[2026-12-10 22:56:44] server: shutting down ...
